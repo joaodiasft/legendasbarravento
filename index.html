@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barravento Legendas Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(to right, #4f46e5, #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .church-gradient { background: linear-gradient(45deg, #312e81 0%, #4f46e5 50%, #0ea5e9 100%); }
+        .wpp-gradient { background: linear-gradient(45deg, #166534 0%, #22c55e 100%); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            margin-left: -125px;
+            background-color: #1e293b;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 50;
+            left: 50%;
+            bottom: 30px;
+            font-size: 14px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-white border-r border-slate-200 flex flex-col justify-between shadow-sm z-10 md:h-full shrink-0">
+        <div>
+            <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+                <div class="w-10 h-10 bg-indigo-900 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-church text-lg"></i>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">Barra<span class="gradient-text">vento</span></h1>
+            </div>
+
+            <nav class="p-4 space-y-2">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 px-3">Plataformas</p>
+                
+                <!-- Redes Sociais Nav -->
+                <button onclick="switchPlatform('instagram')" id="nav-instagram" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all bg-indigo-50 text-indigo-900 shadow-sm border border-indigo-100">
+                    <i class="fa-brands fa-instagram text-xl text-indigo-600"></i>
+                    Redes Sociais
+                </button>
+
+                <!-- WhatsApp Nav -->
+                <button onclick="switchPlatform('whatsapp')" id="nav-whatsapp" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                    <i class="fa-brands fa-whatsapp text-xl text-green-600"></i>
+                    Avisos Grupos
+                </button>
+            </nav>
+        </div>
+        
+        <div class="p-6 border-t border-slate-100 hidden md:block">
+            <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                <h4 class="text-sm font-bold text-blue-900 mb-1">Dica de Comunicação</h4>
+                <p class="text-xs text-blue-700">Legendas que mostram os bastidores (Antes do Culto) geram muita expectativa na igreja!</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 relative">
+        
+        <!-- Header -->
+        <header class="bg-white border-b border-slate-200 p-4 md:px-8 md:py-5 flex justify-between items-center shadow-sm shrink-0">
+            <div>
+                <h2 id="platform-title" class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-brands fa-instagram text-indigo-600"></i> Mídia Barravento
+                </h2>
+                <p id="platform-subtitle" class="text-sm text-slate-500 mt-1">Crie legendas inspiradoras para a nossa igreja.</p>
+            </div>
+            
+            <!-- Mode Toggle (Templates vs Custom) -->
+            <div class="flex bg-slate-100 p-1 rounded-lg">
+                <button onclick="switchMode('templates')" id="mode-templates" class="px-4 py-1.5 text-sm font-medium rounded-md bg-white shadow text-slate-800 transition-all">Modelos Padrões</button>
+                <button onclick="switchMode('custom')" id="mode-custom" class="px-4 py-1.5 text-sm font-medium rounded-md text-slate-500 hover:text-slate-800 transition-all">Criação Livre</button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8" id="main-scroll-area">
+            
+            <!-- ================= INSTAGRAM VIEWS ================= -->
+            
+            <!-- Insta Templates View -->
+            <div id="view-insta-templates" class="fade-in">
+                <div class="mb-6 flex gap-2 overflow-x-auto pb-2" id="insta-categories">
+                    <!-- Categories injected via JS -->
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" id="insta-templates-grid">
+                    <!-- Cards injected via JS -->
+                </div>
+            </div>
+
+            <!-- Insta Custom View -->
+            <div id="view-insta-custom" class="fade-in hidden max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col md:flex-row">
+                    <!-- Form -->
+                    <div class="w-full md:w-1/2 p-6 md:p-8 border-r border-slate-100 bg-slate-50">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-indigo-900">
+                            <i class="fa-solid fa-pen-fancy text-indigo-500"></i> Criador de Legendas
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Qual o tema ou preletor? (Opcional)</label>
+                                <input type="text" id="church-tema" placeholder="Ex: Pr. João / A Graça de Deus" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Qual é o Culto/Reunião?</label>
+                                <select id="church-culto" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                    <option value="Cibe">Culto das Mulheres - Cibe</option>
+                                    <option value="Homens">Culto dos Homens</option>
+                                    <option value="Conectadocas">Culto dos Jovens - Conectadocas</option>
+                                    <option value="GC">GC Conectadocas</option>
+                                    <option value="EBD">Escola Bíblica Dominical - EBD</option>
+                                    <option value="Celebração">Culto de Celebração</option>
+                                    <option value="Ceia">Ceia do Senhor</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Estilo da Legenda</label>
+                                <select id="church-estilo" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                    <option value="padrao">Modelo Padrão (Oficial da Igreja)</option>
+                                    <option value="diferente">Diferente (Criação Inédita)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Qual é o Momento do post?</label>
+                                <select id="church-momento" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                    <option value="chamada">Chamada (Convite para o Culto)</option>
+                                    <option value="antes">Antes do Culto (Expectativa/Bastidores)</option>
+                                    <option value="pos">Pós Culto (Resumo/Gratidão)</option>
+                                    <option value="fotos">Para fotos no Instagram (Carrossel)</option>
+                                    <option value="reels">Para Reels no Instagram (Vídeo curto)</option>
+                                </select>
+                            </div>
+
+                            <button onclick="generateCustomChurch()" class="w-full church-gradient text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl hover:opacity-90 transition-all transform hover:-translate-y-0.5 mt-4">
+                                Gerar Legenda
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="w-full md:w-1/2 p-6 md:p-8 bg-white flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Resultado da Criação</h3>
+                            <button onclick="copyToClipboard('insta-custom-output')" class="text-slate-500 hover:text-indigo-600 transition-colors p-2 rounded-lg hover:bg-slate-100" title="Copiar">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="relative flex-1 bg-slate-50 border border-slate-200 rounded-xl p-5 font-mono text-sm whitespace-pre-wrap text-slate-700 h-64 overflow-y-auto" id="insta-custom-output">Selecione o Culto, o Momento e clique em Gerar para criar uma legenda personalizada para a Barravento. ✨</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= WHATSAPP VIEWS ================= -->
+            
+            <!-- Wpp Templates View -->
+            <div id="view-wpp-templates" class="fade-in hidden">
+                <div class="mb-6 flex gap-2 overflow-x-auto pb-2" id="wpp-categories">
+                    <!-- Categories injected via JS -->
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" id="wpp-templates-grid">
+                    <!-- Cards injected via JS -->
+                </div>
+            </div>
+
+            <!-- Wpp Custom View -->
+            <div id="view-wpp-custom" class="fade-in hidden max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col md:flex-row">
+                    <!-- Form -->
+                    <div class="w-full md:w-1/2 p-6 md:p-8 border-r border-slate-100 bg-slate-50">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-green-700">
+                            <i class="fa-brands fa-whatsapp text-green-500"></i> Avisos da Igreja
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Sobre o que é o aviso?</label>
+                                <input type="text" id="wpp-tema" placeholder="Ex: Ensaio do louvor hoje às 19h" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Para qual Grupo?</label>
+                                <select id="wpp-tipo" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none bg-white">
+                                    <option value="geral">Grupo Geral da Igreja</option>
+                                    <option value="voluntarios">Escala / Voluntários</option>
+                                    <option value="lideres">Líderes de Ministério</option>
+                                </select>
+                            </div>
+
+                            <button onclick="generateCustomWpp()" class="w-full wpp-gradient text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl hover:opacity-90 transition-all transform hover:-translate-y-0.5 mt-4">
+                                Montar Aviso
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="w-full md:w-1/2 p-6 md:p-8 bg-[#EFEAE2] flex flex-col relative" style="background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); background-size: cover;">
+                        <div class="absolute inset-0 bg-white/60"></div>
+                        
+                        <div class="relative z-10 flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-bold text-slate-600 uppercase tracking-wider">Preview no WhatsApp</h3>
+                            <button onclick="copyToClipboard('wpp-custom-output')" class="bg-white text-slate-600 hover:text-green-600 shadow-sm transition-colors p-2 rounded-full h-8 w-8 flex items-center justify-center" title="Copiar">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="relative z-10 flex-1 flex flex-col justify-start">
+                            <div class="bg-[#d9fdd3] text-slate-800 p-4 rounded-xl rounded-tr-none shadow-sm max-w-[90%] self-end relative" style="box-shadow: 0 1px 0.5px rgba(11,20,26,.13);">
+                                <span id="wpp-custom-output" class="whitespace-pre-wrap text-[15px] leading-relaxed">Seu aviso para os grupos da igreja aparecerá aqui. 📱</span>
+                                <span class="text-[10px] text-slate-500 float-right mt-2 ml-2">12:00 <i class="fa-solid fa-check-double text-blue-500"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast">Copiado para a área de transferência! <i class="fa-solid fa-check-circle ml-2 text-green-400"></i></div>
+
+    <script>
+        // --- DATA: TEMPLATES PADRÃO DA IGREJA ---
+
+        const instaTemplates = [
+            { category: 'Cibe', title: 'Pós Culto CIBE', hook: 'Uma noite marcada pela Presença do Senhor em nosso meio! ✨', body: 'Recebemos uma palavra abençoada através da [Missionária @nancyabreu08].\n\nContamos também com a participação da cantora [@layanedepaulaoficial], ela que entoou canções que tocaram todos os corações. O mover de Deus foi lindo!!', cta: 'Se você esteve presente, deixe um "Glória a Deus" nos comentários! 👇', tags: '#CibeBarravento #CultoDasMulheres #MulheresQueOram' },
+            { category: 'Conectadocas', title: 'Resumo Culto Jovem', hook: 'Tivemos o culto do Ministério dos ConectAdocas e foi uma benção! 🔥', body: 'O [evangelista Daniel], nos trouxe uma palavra que se encontra no livro de [2 Pedro 3:8], que nos lembra do tempo de Deus, que não segue a mesma lógica do tempo humano: “para o Senhor, um dia é como mil anos, e mil anos como um dia”.\n\nA mensagem central foi sobre o tempo de Deus para nossas vidas, especialmente diante da expectativa que nós jovens temos para nosso futuro. Nos fazendo entender e refletir que é Deus que tem o controle das nossas vidas e é no tempo dEle que se cumprirá as promessas.', cta: 'Compartilhe essa mensagem com um jovem que precisa ouvir isso hoje! ✈️', tags: '#ConectAdocas #JovensBarravento #TempoDeDeus' },
+            { category: 'EBD', title: 'Resumo Manhã de EBD', hook: 'Manhã de muito aprendizado na nossa Escola Bíblica Dominical! 📖', body: 'Tivemos como professora nessa manhã especial a [diác. Kamilla], que nos trouxe dentro da revista um ensino poderoso para nossas vidas.\n\nAs crianças também tiveram salinha, e a professora foi a [irmã Marcilene], que trouxe uma lição especial para as crianças além de brincadeiras.', cta: 'Traga toda a sua família no próximo domingo para aprendermos mais juntos! 👨‍👩‍👧‍👦', tags: '#EBDBarravento #EscolaBiblica #EnsinoDaPalavra' },
+            { category: 'Celebração', title: 'Chamada de Domingo', hook: 'Hoje é dia de estarmos juntos em família! 🏠💙', body: 'Não há lugar melhor para estarmos do que na casa do Pai. Prepare o seu coração, convide alguém especial e venha celebrar a Jesus com a gente hoje.\n\nTemos certeza que Deus tem uma palavra específica para a sua vida.', cta: 'Nos vemos hoje às [HORÁRIO]. Marque nos comentários quem vai sentar do seu lado! 👇', tags: '#Barravento #CultoDeCelebração #Igreja' },
+            { category: 'Ceia', title: 'Santa Ceia', hook: 'Em memória de Mim... 🍞🍷', body: 'Hoje é uma noite solene e de muita alegria. Vamos juntos à mesa do Senhor celebrar o sacrifício que nos deu vida e vida em abundância.\n\nÉ tempo de comunhão, de reflexão e de rendermos graças por Seu amor incondicional.', cta: 'Te esperamos para a Ceia do Senhor às [HORÁRIO]. Não falte!', tags: '#SantaCeia #Comunhão #Barravento' }
+        ];
+
+        const wppTemplates = [
+            { category: 'Lembretes', title: 'Culto Hoje', text: 'A Paz do Senhor, amados! 🙏 \n\nPassando para lembrar que hoje temos o nosso Culto às [HORÁRIO]. Não deixe de estar presente! Deus tem uma benção para sua vida.\n\n📍 Local: [Endereço da Igreja]' },
+            { category: 'Voluntários', title: 'Escala do Dia', text: 'Olá equipe abençoada! 🛡️ \n\nSegue a escala para o culto de hoje:\n- Recepção: [Nomes]\n- Louvor: [Nomes]\n- Mídia: [Nomes]\n\nPor favor, cheguem com 30 minutos de antecedência para orarmos juntos! 🙌' },
+            { category: 'Avisos Gerais', title: 'Jejum e Oração', text: 'Igreja, atenção! 🚨 \n\nNesta [DIA DA SEMANA], iniciaremos o nosso propósito de Jejum e Oração pela nossa congregação e famílias. \n\nEstaremos reunidos na igreja às [HORÁRIO]. Junte-se a nós em clamor!' },
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentPlatform = 'instagram'; // 'instagram' | 'whatsapp'
+        let currentMode = 'templates'; // 'templates' | 'custom'
+        let activeInstaCategory = 'Todos';
+        let activeWppCategory = 'Todos';
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderInstaTemplates();
+            renderWppTemplates();
+            updateUI();
+        });
+
+        // --- NAVIGATION LOGIC ---
+        function switchPlatform(platform) {
+            currentPlatform = platform;
+            updateUI();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update Sidebar Highlights
+            document.getElementById('nav-instagram').className = currentPlatform === 'instagram' 
+                ? 'w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all bg-indigo-50 text-indigo-900 shadow-sm border border-indigo-100' 
+                : 'w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-900 border border-transparent';
+            
+            document.getElementById('nav-whatsapp').className = currentPlatform === 'whatsapp' 
+                ? 'w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all bg-green-50 text-green-900 shadow-sm border border-green-100' 
+                : 'w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-500 hover:bg-slate-50 hover:text-slate-900 border border-transparent';
+
+            // Update Header Text & Colors
+            const headerTitle = document.getElementById('platform-title');
+            const headerSub = document.getElementById('platform-subtitle');
+            
+            if (currentPlatform === 'instagram') {
+                headerTitle.innerHTML = '<i class="fa-brands fa-instagram text-indigo-600"></i> Mídia Barravento';
+                headerSub.innerText = 'Crie legendas e conteúdos para as redes sociais da igreja.';
+            } else {
+                headerTitle.innerHTML = '<i class="fa-brands fa-whatsapp text-green-500"></i> Avisos Grupos';
+                headerSub.innerText = 'Envie mensagens claras e organizadas para a membresia e voluntários.';
+            }
+
+            // Update Mode Toggles
+            document.getElementById('mode-templates').className = currentMode === 'templates'
+                ? 'px-4 py-1.5 text-sm font-medium rounded-md bg-white shadow text-slate-800 transition-all'
+                : 'px-4 py-1.5 text-sm font-medium rounded-md text-slate-500 hover:text-slate-800 transition-all';
+            
+            document.getElementById('mode-custom').className = currentMode === 'custom'
+                ? 'px-4 py-1.5 text-sm font-medium rounded-md bg-white shadow text-slate-800 transition-all'
+                : 'px-4 py-1.5 text-sm font-medium rounded-md text-slate-500 hover:text-slate-800 transition-all';
+
+            // Hide all views
+            document.getElementById('view-insta-templates').classList.add('hidden');
+            document.getElementById('view-insta-custom').classList.add('hidden');
+            document.getElementById('view-wpp-templates').classList.add('hidden');
+            document.getElementById('view-wpp-custom').classList.add('hidden');
+
+            // Show active view
+            if (currentPlatform === 'instagram' && currentMode === 'templates') {
+                document.getElementById('view-insta-templates').classList.remove('hidden');
+            } else if (currentPlatform === 'instagram' && currentMode === 'custom') {
+                document.getElementById('view-insta-custom').classList.remove('hidden');
+            } else if (currentPlatform === 'whatsapp' && currentMode === 'templates') {
+                document.getElementById('view-wpp-templates').classList.remove('hidden');
+            } else if (currentPlatform === 'whatsapp' && currentMode === 'custom') {
+                document.getElementById('view-wpp-custom').classList.remove('hidden');
+            }
+        }
+
+        // --- RENDERING TEMPLATES ---
+        function renderInstaTemplates() {
+            const categories = ['Todos', ...new Set(instaTemplates.map(t => t.category))];
+            
+            const catContainer = document.getElementById('insta-categories');
+            catContainer.innerHTML = categories.map(cat => `
+                <button onclick="filterInsta('${cat}')" class="whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-all ${activeInstaCategory === cat ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${cat}</button>
+            `).join('');
+
+            const grid = document.getElementById('insta-templates-grid');
+            const filtered = activeInstaCategory === 'Todos' ? instaTemplates : instaTemplates.filter(t => t.category === activeInstaCategory);
+            
+            grid.innerHTML = filtered.map((t, index) => {
+                const fullText = `${t.hook}\n\n${t.body}\n\n${t.cta}\n\n${t.tags}`;
+                return `
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col h-full relative group">
+                    <span class="absolute top-4 right-4 text-xs font-bold px-2 py-1 bg-slate-100 text-slate-500 rounded-md">${t.category}</span>
+                    <h3 class="font-bold text-lg mb-4 pr-16 text-slate-800">${t.title}</h3>
+                    
+                    <div class="bg-indigo-50 border-l-4 border-indigo-500 p-3 mb-4 rounded-r-lg">
+                        <p class="text-sm font-bold text-indigo-800"><i class="fa-solid fa-anchor mr-1"></i> Destaque:</p>
+                        <p class="text-sm text-indigo-900 mt-1">${t.hook}</p>
+                    </div>
+                    
+                    <p class="text-sm text-slate-600 mb-4 flex-1 line-clamp-3">${t.body}</p>
+                    
+                    <button onclick="copyRawText(\`${fullText.replace(/`/g, '\\`')}\`)" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 hover:border-indigo-300 hover:text-indigo-600 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-copy"></i> Copiar Legenda
+                    </button>
+                </div>
+            `}).join('');
+        }
+
+        function filterInsta(cat) { activeInstaCategory = cat; renderInstaTemplates(); }
+
+        function renderWppTemplates() {
+            const categories = ['Todos', ...new Set(wppTemplates.map(t => t.category))];
+            
+            const catContainer = document.getElementById('wpp-categories');
+            catContainer.innerHTML = categories.map(cat => `
+                <button onclick="filterWpp('${cat}')" class="whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-all ${activeWppCategory === cat ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${cat}</button>
+            `).join('');
+
+            const grid = document.getElementById('wpp-templates-grid');
+            const filtered = activeWppCategory === 'Todos' ? wppTemplates : wppTemplates.filter(t => t.category === activeWppCategory);
+            
+            grid.innerHTML = filtered.map((t) => `
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col h-full relative">
+                    <span class="absolute top-4 right-4 text-xs font-bold px-2 py-1 bg-green-50 text-green-600 rounded-md"><i class="fa-brands fa-whatsapp"></i></span>
+                    <h3 class="font-bold text-lg mb-2 pr-8 text-slate-800">${t.title}</h3>
+                    <span class="text-xs text-slate-400 mb-4 uppercase font-semibold">${t.category}</span>
+                    
+                    <div class="bg-slate-50 p-4 rounded-xl mb-4 flex-1 border border-slate-100">
+                        <p class="text-sm text-slate-700 whitespace-pre-wrap">${t.text}</p>
+                    </div>
+                    
+                    <button onclick="copyRawText(\`${t.text.replace(/`/g, '\\`')}\`)" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 hover:border-green-400 hover:text-green-600 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-copy"></i> Copiar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterWpp(cat) { activeWppCategory = cat; renderWppTemplates(); }
+
+
+        // --- CUSTOM GENERATOR LOGIC FOR CHURCH ---
+
+        function generateCustomChurch() {
+            const temaInput = document.getElementById('church-tema').value.trim();
+            const temaContexto = temaInput ? `sobre ${temaInput}` : "o que Deus tem preparado para nós";
+            const preletorContexto = temaInput ? temaInput : "[Preletor/Professora]";
+            
+            const culto = document.getElementById('church-culto').value; 
+            const momento = document.getElementById('church-momento').value; 
+            const estilo = document.getElementById('church-estilo').value;
+            
+            let title = "";
+            let body = "";
+            let cta = "";
+            let tags = `#Barravento #${culto.replace(/\s+/g, '')}`;
+
+            // Define o nome bonitinho do Culto
+            const nomesCulto = {
+                'Cibe': 'Culto Cibe',
+                'Homens': 'Culto dos Homens',
+                'Conectadocas': 'ConectAdocas',
+                'GC': 'GC ConectAdocas',
+                'EBD': 'Escola Bíblica Dominical',
+                'Celebração': 'Culto de Celebração',
+                'Ceia': 'Ceia do Senhor'
+            };
+            const nomeExibicao = nomesCulto[culto];
+
+            // LÓGICA PARA O MODELO PADRÃO (OFICIAL DA IGREJA)
+            if (estilo === 'padrao') {
+                if (momento === 'pos') {
+                    if (culto === 'Cibe') {
+                        title = `Pós Culto CIBE ✨`;
+                        body = `Uma noite marcada pela Presença do Senhor em nosso meio, recebemos uma palavra abençoada através da ${preletorContexto}.\n\nContamos também com a participação da cantora [Nome da Cantora], ela que entoou canções que tocaram todos os corações. O mover de Deus foi lindo!!`;
+                        cta = `Se você esteve presente, deixe um "Glória a Deus" nos comentários! 👇`;
+                    } else if (culto === 'Conectadocas' || culto === 'GC') {
+                        title = `Resumo ${nomeExibicao} 🔥`;
+                        body = `Tivemos o culto do Ministério dos ConectAdocas e foi uma benção!\n\nO(a) ${preletorContexto}, nos trouxe uma palavra que se encontra no livro de [Referência Bíblica], que nos lembra do tempo de Deus, que não segue a mesma lógica do tempo humano: “para o Senhor, um dia é como mil anos, e mil anos como um dia”.\n\nA mensagem central foi sobre o tempo de Deus para nossas vidas, especialmente diante da expectativa que nós jovens temos para nosso futuro. Nos fazendo entender e refletir que é Deus que tem o controle das nossas vidas e é no tempo dEle que se cumprirá as promessas.`;
+                        cta = `Compartilhe essa mensagem com um jovem que precisa ouvir isso hoje! ✈️`;
+                    } else if (culto === 'EBD') {
+                        title = `Resumo Manhã de EBD 📖`;
+                        body = `Tivemos como professora nessa manhã especial a ${preletorContexto}, que nos trouxe dentro da revista um ensino poderoso para nossas vidas.\n\nAs crianças também tiveram salinha, e a professora foi a [Nome da Professora Infantil], que trouxe uma lição especial para as crianças além de brincadeiras.`;
+                        cta = `Traga toda a sua família no próximo domingo para aprendermos mais juntos! 👨‍👩‍👧‍👦`;
+                    } else {
+                        title = `Resumo do ${nomeExibicao} 🙌`;
+                        body = `Uma noite marcada pela presença do Senhor! Recebemos uma Palavra abençoada através do(a) ${preletorContexto}.\n\nDeus falou grandemente aos nossos corações e saímos renovados para viver os propósitos dEle.`;
+                        cta = `Conta pra gente: qual foi a palavra que marcou a sua noite? 👇`;
+                    }
+                } else if (momento === 'chamada') {
+                    title = `Hoje tem ${nomeExibicao}! 🙌`;
+                    body = `Estamos com grande expectativa para o que Deus vai fazer no nosso culto hoje.\n\nVenha cultuar conosco, traga sua família e convide alguém que precisa ouvir a Palavra do Senhor.`;
+                    cta = `⏰ Nosso culto começa às [HORÁRIO]. Estaremos te esperando! 👇`;
+                } else {
+                     title = `${nomeExibicao} na Barravento ⛪`;
+                     body = `Mais um momento especial de comunhão e adoração ao Senhor.\n\nDeus tem grandes coisas preparadas para nós ${temaContexto}. Não perca a oportunidade de estar na Casa de Deus.`;
+                     cta = `Curta e compartilhe com um irmão! 💬`;
+                }
+            } 
+            // LÓGICA PARA O MODELO DIFERENTE (CRIAÇÃO DINÂMICA)
+            else {
+                if (momento === 'chamada') {
+                    title = `O seu encontro marcado de hoje é no ${nomeExibicao}! 🙌`;
+                    body = `Se prepare para um tempo incrível de adoração e conexão com Deus. Sabemos que uma palavra ${temaContexto} pode mudar toda a nossa semana.\n\nNão deixe a rotina te afastar do melhor lugar do mundo: a presença do Pai!`;
+                    cta = `⏳ Começamos às [HORÁRIO]. Já manda esse post para quem tem que ir com você! 👇`;
+                } 
+                else if (momento === 'antes') {
+                    title = `Os bastidores do ${nomeExibicao} já estão a todo vapor! 🛠️💙`;
+                    body = `A igreja não é feita de paredes, é feita de pessoas. E nossa equipe já está com tudo pronto para receber a sua vida e a sua família com muito amor.\n\nJá estamos orando por você e clamando para que a graça do Senhor se derrame de forma abundante hoje ${temaContexto}.`;
+                    cta = `Escreve aqui nos comentários: de onde você está vindo para o culto hoje? 🚗💨`;
+                } 
+                else if (momento === 'pos') {
+                    title = `Impactados! Foi assim que terminamos o ${nomeExibicao} de hoje. 🔥`;
+                    body = `A presença de Deus invadiu a nossa casa! O Espírito Santo ministrou cura, alegria e nos encheu de fé através da palavra ${temaContexto}.\n\nSair de um culto assim nos dá a certeza de que nunca voltamos para casa do mesmo jeito. A semente foi plantada!`;
+                    cta = `Deixe um "🔥" nos comentários se você sentiu o mover de Deus hoje!`;
+                }
+                else if (momento === 'fotos') {
+                    title = `Eternizando os melhores momentos do ${nomeExibicao}! 📸✨`;
+                    body = `Deslize para ver os sorrisos, a adoração e a entrega que vivemos juntos! Mais do que registros, são memórias da nossa família na fé celebrando o nome de Jesus.\n\nFomos ministrados ${temaContexto} e isso vai ecoar em nossas ações pela semana.`;
+                    cta = `Encontrou você ou um amigo nas fotos? Marca ele(a) aqui nos comentários! 👇📸`;
+                    tags += ` #FotosIgreja #Comunhao #Culto`;
+                }
+                else if (momento === 'reels') {
+                    title = `Sinta a atmosfera do ${nomeExibicao}! 🎥🔥`;
+                    body = `Um pequeno trecho do que vivemos na presença do Senhor. O poder da Palavra ${temaContexto} ecoou nos nossos corações e nos despertou para um novo tempo!\n\nSe você não esteve aqui presencialmente, receba essa unção aí onde você está agora.`;
+                    cta = `Encaminhe esse vídeo e seja canal de bênção na vida de alguém hoje! 🚀`;
+                    tags += ` #ReelsIgreja #Louvor #Adoracao`;
+                }
+            }
+
+            const generatedText = `${title}\n\n${body}\n\n${cta}\n\n${tags}`;
+            
+            document.getElementById('insta-custom-output').innerText = generatedText;
+            
+            // Animation highlight
+            const outputBox = document.getElementById('insta-custom-output');
+            outputBox.classList.add('bg-indigo-50');
+            setTimeout(() => outputBox.classList.remove('bg-indigo-50'), 500);
+        }
+
+        function generateCustomWpp() {
+            const tema = document.getElementById('wpp-tema').value.trim() || '[Insira o aviso aqui]';
+            const tipo = document.getElementById('wpp-tipo').value;
+            
+            let mensagem = "";
+
+            if (tipo === 'geral') {
+                mensagem = `*A Paz do Senhor, amados da Barravento!* 🙏\n\nPassando aqui no grupo para dar um aviso importante para toda a igreja:\n\n📌 ${tema}\n\nContamos com todos vocês. Qualquer dúvida, procurem a liderança. Deus abençoe! 🙌`;
+            } else if (tipo === 'voluntarios') {
+                mensagem = `*Olá, Equipe de Excelência!* 🛡️\n\nPor favor, atenção ao nosso recado:\n\n📌 ${tema}\n\nObrigado por servirem com tanto amor ao Senhor na nossa igreja. Vocês são fundamentais! 💙`;
+            } else if (tipo === 'lideres') {
+                mensagem = `*Graça e Paz, Líderes!* 🤝\n\nAtenção ao alinhamento para os próximos passos:\n\n📌 ${tema}\n\nPor favor, repassem para os seus liderados. Seguimos juntos firmes no propósito! 🦅`;
+            }
+
+            document.getElementById('wpp-custom-output').innerText = mensagem;
+        }
+
+        // --- CLIPBOARD UTILITIES ---
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            copyRawText(text);
+        }
+
+        function copyRawText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Falha ao copiar', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+    </script>
+</body>
+</html>
